@@ -1,0 +1,119 @@
+diff --git a/app/layout.tsx b/app/layout.tsx
+index 630cf48..f918528 100644
+--- a/app/layout.tsx
++++ b/app/layout.tsx
+@@ -1,5 +1,7 @@
+ import type { Metadata } from "next";
+ import "./globals.css";
++import "./redesign.css";
++import { Fx } from "@/components/fx";
+ import { SiteHeader, SiteFooter } from "@/components/site-chrome";
+ 
+ export const metadata: Metadata = {
+@@ -22,6 +24,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
+   return (
+     <html lang="en">
+       <body>
++        <Fx />
+         <SiteHeader />
+         <main>{children}</main>
+         <SiteFooter />
+diff --git a/app/redesign.css b/app/redesign.css
+new file mode 100644
+index 0000000..178efb6
+--- /dev/null
++++ b/app/redesign.css
+@@ -0,0 +1,34 @@
++@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;600&display=swap');
++:root{color-scheme:dark;--ink:#eef2ff;--muted:#a3aecb;--bg:#090e1d;--panel:#111a31;--line:rgba(150,165,255,.17);--sage:#5ef2d6;--lime:#ffb066;--sans:'Instrument Sans',sans-serif;--mono:'Instrument Sans',sans-serif}
++body{background:var(--bg);color:var(--ink);font-family:var(--sans)}
++.fx-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
++main,.site-footer{position:relative;z-index:1}
++.fx-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;background:linear-gradient(90deg,#8b7bff,#5ef2d6,#ffb066);transform-origin:left;transform:scaleX(0)}
++@supports (animation-timeline:scroll()){.fx-progress{animation:grow linear both;animation-timeline:scroll()}}
++@keyframes grow{to{transform:scaleX(1)}}
++.site-header{background:rgba(9,14,29,.75);border-color:var(--line)}
++h1,h2,h3,.wordmark,.footer-brand{font-family:'Bricolage Grotesque',sans-serif;color:var(--ink)}
++main p,.site-footer p,.footer-bottom,.footer-links a,.footer-social,.project-type,.nav-link{color:var(--muted)}
++.nav-link:hover,.nav-link.active,.eyebrow,.text-link,.hero-meta,.hero-index,.photo-caption,.photo-side-note{color:var(--sage)}
++.nav-contact,.wordmark-mark{color:var(--ink);border-color:var(--sage);border-radius:8px}
++.hero h1,.page-hero h1,.shop-hero h1{font-weight:800;letter-spacing:-.045em;animation:rise 1s cubic-bezier(.2,.8,.2,1) both}
++.hero h1 em,.page-hero h1 em,.shop-hero h1 em,.shop-band h2 em,.final-cta h2 em,.timeline-intro em,.about-statement h2 em,.shop-contact h2 em{font-style:normal;background:linear-gradient(90deg,#8b7bff,#5ef2d6,#ffb066,#8b7bff);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
++@keyframes rise{from{opacity:0;transform:translateY(40px);clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(-20% -5%)}}
++@keyframes flow{to{background-position:250% 0}}
++.button-primary,.button-light{background:var(--sage);color:#06101c;border-radius:99px;transition:transform .25s,box-shadow .25s}
++.button-primary:hover,.button-light:hover{background:var(--lime);transform:translateY(-3px);box-shadow:0 10px 35px rgba(255,176,102,.4)}
++.hero-photo{border-radius:28px;overflow:hidden;background:var(--panel);border:2px solid transparent;box-shadow:0 0 80px rgba(139,123,255,.35);animation:float 7s ease-in-out infinite}
++@keyframes float{50%{transform:translateY(-14px) rotate(.8deg);box-shadow:0 30px 100px rgba(94,242,214,.3)}}
++.ticker{background:var(--panel);border-color:var(--line);color:var(--ink)}
++.project-card,.lab-card,.category-card,.proof-card,.journal-empty,.achievement-item,.contact-panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;color:var(--ink);transition:transform .15s,border-color .3s;position:relative;overflow:hidden}
++.project-card:after,.lab-card:after,.category-card:after,.proof-card:after,.achievement-item:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(260px at var(--x,50%) var(--y,50%),rgba(94,242,214,.18),transparent)}
++.project-card:hover,.lab-card:hover,.category-card:hover,.proof-card:hover,.achievement-item:hover{border-color:var(--sage)}
++.project-card:hover:after,.lab-card:hover:after,.category-card:hover:after,.proof-card:hover:after,.achievement-item:hover:after{opacity:1}
++.project-art,.art-vision,.art-robot,.art-line,.row-art,.shop-visual,.component-chip,.chip-two{background:linear-gradient(135deg,#1a2550,#0f1a30);color:var(--ink)}
++.project-art img{transition:transform .7s}.project-card:hover img{transform:scale(1.09)}
++.timeline-section{background:rgba(17,26,49,.75)}
++.timeline-list article{border-color:var(--line);transition:transform .3s}.timeline-list article:hover{transform:translateX(10px)}
++.shop-page{background:transparent}
++.shop-band,.shop-contact{background:linear-gradient(120deg,#1c1a52,#0d3b4a);color:var(--ink)}
++.shop-band h2,.shop-contact h2,.shop-band p,.shop-contact p,.shop-band .eyebrow,.shop-contact .eyebrow{color:var(--ink)}
++@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+diff --git a/components/fx.tsx b/components/fx.tsx
+new file mode 100644
+index 0000000..a44ec13
+--- /dev/null
++++ b/components/fx.tsx
+@@ -0,0 +1,53 @@
++"use client";
++import { useEffect, useRef } from "react";
++
++export function Fx() {
++  const ref = useRef<HTMLCanvasElement>(null);
++  useEffect(() => {
++    const c = ref.current!, g = c.getContext("2d")!;
++    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
++    let w = 0, h = 0, raf = 0, mx = -999, my = -999;
++    type P = [number, number];
++    let traces: { p: P[]; t: number; v: number }[] = [];
++    const size = () => {
++      w = c.width = innerWidth; h = c.height = innerHeight;
++      traces = Array.from({ length: Math.min(34, Math.round(w / 40)) }, () => {
++        const x = Math.random() * w, y = Math.random() * h;
++        const a = 60 + Math.random() * 160, b = 30 + Math.random() * 90, s = Math.random() < .5 ? -1 : 1;
++        return { p: [[x, y], [x + a, y], [x + a + b, y + b * s], [x + a + b + a / 2, y + b * s]] as P[], t: Math.random() * 3, v: .006 + Math.random() * .012 };
++      });
++      draw();
++    };
++    const draw = () => {
++      g.clearRect(0, 0, w, h);
++      for (const tr of traces) {
++        const near = Math.max(0, 1 - Math.hypot(tr.p[1][0] - mx, tr.p[1][1] - my) / 240);
++        g.strokeStyle = `rgba(139,123,255,${.13 + near * .6})`; g.lineWidth = 1;
++        g.beginPath(); tr.p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
++        for (const [x, y] of [tr.p[0], tr.p[3]]) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.stroke(); }
++        if (!still) tr.t = (tr.t + tr.v * (1 + near * 3)) % 3;
++        const i = Math.floor(tr.t), f = tr.t - i, [a, b] = [tr.p[i], tr.p[i + 1]];
++        g.fillStyle = "#5ef2d6"; g.shadowColor = "#5ef2d6"; g.shadowBlur = 12;
++        g.beginPath(); g.arc(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, 2 + near * 2, 0, 7); g.fill();
++        g.shadowBlur = 0;
++      }
++    };
++    const loop = () => { draw(); raf = requestAnimationFrame(loop); };
++    const cards = ".project-card,.lab-card,.category-card,.proof-card,.achievement-item";
++    let last: HTMLElement | null = null;
++    const move = (e: PointerEvent) => {
++      mx = e.clientX; my = e.clientY;
++      const el = (e.target as Element).closest<HTMLElement>(cards);
++      if (last && last !== el) last.style.transform = "";
++      last = el;
++      if (!el || still || e.pointerType !== "mouse") return;
++      const r = el.getBoundingClientRect(), x = (mx - r.left) / r.width, y = (my - r.top) / r.height;
++      el.style.setProperty("--x", `${x * 100}%`); el.style.setProperty("--y", `${y * 100}%`);
++      el.style.transform = `perspective(900px) rotateX(${(.5 - y) * 6}deg) rotateY(${(x - .5) * 6}deg)`;
++    };
++    size(); if (!still) loop();
++    addEventListener("resize", size); addEventListener("pointermove", move);
++    return () => { cancelAnimationFrame(raf); removeEventListener("resize", size); removeEventListener("pointermove", move); };
++  }, []);
++  return <><canvas ref={ref} className="fx-canvas" aria-hidden="true" /><div className="fx-progress" aria-hidden="true" /></>;
++}
