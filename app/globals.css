@@ -83,3 +83,9 @@ body{background:var(--bg);color:var(--ink)}
 @media(max-width:800px){.editorial-hero{grid-template-columns:1fr;gap:15px}.hero-photo-wrap{max-width:520px;width:100%;justify-self:center}.hero-photo{height:360px}.timeline-inner{grid-template-columns:1fr;gap:35px}.proof-card{grid-template-columns:35px 1fr 80px}.shop-band-mark{font-size:110px}}
 @media(max-width:540px){.hero-photo{height:300px}.photo-side-note{right:-9px}.timeline-section{padding:75px 0}.proof-card{grid-template-columns:25px 1fr}.proof-stamp{grid-column:2;justify-self:start;transform:none}.proof-card h3{font-size:22px}.achievement-item{grid-template-columns:45px 1fr}.achievement-mark{display:none}.achievement-item h2{font-size:25px}.achievement-links{display:grid;gap:14px}.shop-band-mark{font-size:100px;margin-top:25px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.scroll-reveal{opacity:1;transform:none;transition:none}.hero-photo img,.editorial-art img{transition:none}}
+
+.about-social-strip{margin-top:70px;padding-top:25px;border-top:1px solid var(--line)}
+.about-social-strip>div{display:flex;flex-wrap:wrap;gap:28px;margin-top:20px}
+.about-social-strip a{font:11px var(--mono);color:#315f8b;text-decoration:underline;text-underline-offset:4px}
+.footer-social-list{display:grid;gap:12px}
+@media(max-width:540px){.about-social-strip>div{gap:18px}}
