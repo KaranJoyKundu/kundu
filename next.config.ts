@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       { source: "/kundu-assets/_next/:path*", destination: "/_next/:path*" },
+      { source: "/shop/catalogue", destination: "https://kundu-electronics.vercel.app/shop" },
+      { source: "/shop/catalogue/:path*", destination: "https://kundu-electronics.vercel.app/shop/:path*" },
+      { source: "/_next/static/:path*", destination: "https://kundu-electronics.vercel.app/_next/static/:path*" },
+      { source: "/images/:path*", destination: "https://kundu-electronics.vercel.app/images/:path*" },
       { source: "/products/:path*", destination: "https://kundu-electronics.vercel.app/products/:path*" },
       { source: "/cart", destination: "https://kundu-electronics.vercel.app/cart" },
       { source: "/account/:path*", destination: "https://kundu-electronics.vercel.app/account/:path*" },
