@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./redesign.css";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
+import { Fx } from "@/components/fx";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://kundu.tech"),
@@ -22,6 +24,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body>
+        <Fx />
         <SiteHeader />
         <main>{children}</main>
         <SiteFooter />
